@@ -1,0 +1,22 @@
+    <!-- Persistent shell: the same on every page, because Barba only swaps <main>. This file is
+         the one place it is written; pages.mjs puts it into each page. -->
+    <div class="waiting-star" aria-hidden="true"></div>
+    <div class="transition-overlay"></div>
+    <div class="transition-greeting" aria-hidden="true">Hi</div>
+    <div class="transition-title" aria-hidden="true">The journey</div>
+
+    <div class="mobile-alert-container" role="status">
+        <span class="mobile-alert-text">On a wider screen this card turns over to show the portfolio.</span>
+        <button class="mobile-alert-close" aria-label="Dismiss">×</button>
+        <div class="mobile-alert-timer-bar"></div>
+    </div>
+
+    <canvas id="meteor-canvas" class="philosophy-bg" aria-hidden="true"></canvas>
+    <div id="scroll-circle-container" class="philosophy-bg desktop-only" aria-hidden="true">
+        <div class="scroll-circle-dot"></div>
+        <div class="scroll-circle-dot"></div>
+        <div class="scroll-circle-dot"></div>
+        <div class="scroll-circle-dot"></div>
+    </div>
+
+    <!-- End persistent shell -->

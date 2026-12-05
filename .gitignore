@@ -1,0 +1,9 @@
+node_modules
+.env
+.backup
+.qodo
+# Local Netlify folder
+.netlify
+
+# Build output
+dist

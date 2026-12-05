@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The philosophy of life — quotes, ASCII art and a few thoughts.">
+    <title>Life</title>
+    <!-- The address search engines and link previews use for this page (it also answers as philosophy.html), and
+         what a shared link shows: the build draws share.png (build.mjs) -->
+    <link rel="canonical" href="https://there-is.netlify.app/philosophy">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Hnan">
+    <meta property="og:title" content="Life">
+    <meta property="og:description" content="The philosophy of life — quotes, ASCII art and a few thoughts.">
+    <meta property="og:url" content="https://there-is.netlify.app/philosophy">
+    <meta property="og:image" content="https://there-is.netlify.app/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="assets/images/icons/philosophy/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/icons/philosophy/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/images/icons/philosophy/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/icons/philosophy/apple-touch-icon.png">
+    <link rel="manifest" href="assets/images/icons/philosophy/site.webmanifest">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="philosophy-page" data-barba="wrapper">
+
+    <!-- include partials/shell.html -->
+
+    <main data-barba="container" data-barba-namespace="philosophy">
+        <div class="container">
+            <h1 id="title" class="type-animation">The Philosophy of Life</h1>
+
+            <div class="spacer"></div>
+
+            <!-- Side by side on wide screens. On mobile it is one panel: the hourglass over the
+                 maxims, standing in for the banner. -->
+            <div class="hero">
+                <div class="card-header mobile-only"><span class="card-label">The journey of life</span></div>
+
+                <div class="ascii-art clear-text desktop-only" data-src="assets/ascii/header.txt">
+                    <div class="ascii-content-wrapper">
+                        <div class="loading-indicator">Loading Header Art...</div>
+                    </div>
+                </div>
+
+                <div class="ascii-figure-section">
+                    <div class="ascii-art" data-src="assets/ascii/hourglass.txt">
+                        <div class="ascii-content-wrapper">
+                            <div class="loading-indicator">Loading Hourglass...</div>
+                        </div>
+                    </div>
+                    <div class="ascii-image-container desktop-only">
+                        <img src="assets/images/backgrounds/blue-webcore.png"
+                             alt="Abstract webcore graphic"
+                             class="ascii-adjacent-image">
+                        <div class="image-hover-text">Just an Image</div>
+                    </div>
+                </div>
+
+                <ul class="maxims mobile-only">
+                    <li>"Life is a journey, not a destination."</li>
+                    <li>"The unexamined life is not worth living."</li>
+                    <li>"Know thyself."</li>
+                </ul>
+            </div>
+
+            <div class="spacer"></div>
+
+            <p class="voices-heading mobile-only">
+                <span class="card-heading">Voices</span>
+                <span class="swipe-hint" aria-hidden="true">swipe &gt;</span>
+            </p>
+
+            <!-- A row on wide screens, a stack on narrower ones, a swipeable strip on mobile.
+                 Each quote is checked against its source:
+                 Schwarzenegger - "Arnold: The Education of a Bodybuilder" (1977);
+                 Confucius - Analects 11.12, in James Legge's translation;
+                 Lincoln - letter to Isham Reavis, 5 November 1855 (Collected Works, vol. 2). -->
+            <div class="quotes-container">
+                <div class="quote-container">
+                    <div class="quote" data-portrait="assets/images/portraits/schwarzenegger.png"
+                         data-credit="A photo by Gage Skidmore, CC BY-SA 3.0"
+                         data-credit-url="https://commons.wikimedia.org/wiki/File:Arnold_Schwarzenegger_by_Gage_Skidmore_4.jpg">
+                        <span class="quote-text">"The meaning of life is not simply to exist, to survive, but to <span class="quote-key">move ahead</span>, to go up, to achieve, to <span class="quote-key">conquer</span>."</span>
+                        <div class="attribution">— Arnold Schwarzenegger</div>
+                    </div>
+                </div>
+                <div class="quote-container">
+                    <div class="quote" data-portrait="assets/images/portraits/confucius.png">
+                        <span class="quote-text">"While you do not <span class="quote-key">know life</span>, how can you know about <span class="quote-key">death</span>?"</span>
+                        <div class="attribution">— Confucius</div>
+                    </div>
+                </div>
+                <div class="quote-container">
+                    <div class="quote" data-portrait="assets/images/portraits/lincoln.png">
+                        <span class="quote-text">"Always bear in mind that <span class="quote-key">your own resolution to succeed</span>, is more important than any other one thing."</span>
+                        <div class="attribution">— Abraham Lincoln</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="spacer"></div>
+
+            <!-- A pixel-art night, drawn by js/night-watch.js. It also gives the page enough length
+                 that the marquee and the way home aren't on screen (and "found") before the top is. -->
+            <figure class="night-watch" role="img" aria-label="Pixel art: someone sits beside a tree on a hill at night, a lantern at their feet, watching the stars fall">
+                <!-- Empty until the script sizes it, so its arrival moves nothing -->
+                <canvas width="0" height="0" aria-hidden="true"></canvas>
+            </figure>
+
+            <div class="spacer"></div>
+
+            <div class="continuous-text-wrapper">
+                <div class="line-separator line-above"></div>
+                <!-- The text is repeated once so the marquee can loop seamlessly -->
+                <div class="continuous-text">
+                    <p>
+                        <span>Philosophy is the pursuit of wisdom. As we journey through life, we seek meaning and purpose in our existence.</span>
+                        <span aria-hidden="true">Philosophy is the pursuit of wisdom. As we journey through life, we seek meaning and purpose in our existence.</span>
+                    </p>
+                </div>
+                <div class="line-separator line-below"></div>
+            </div>
+
+            <div class="spacer"></div>
+
+            <!-- RPG save point (js/rpg.js) -->
+            <button class="save-point" type="button" aria-label="Save point: save your progress">
+                <span class="save-point-star" aria-hidden="true"></span>
+                <span class="save-point-label">SAVE</span>
+            </button>
+
+            <div class="closing">
+                <div class="card-header mobile-only"><span class="card-label">The path ahead</span></div>
+
+                <!-- Drawn by js/street-scene.js, words and all; the label reads them out -->
+                <div class="street-scene desktop-only" role="img" aria-label="Continue to learn and grow: a city street at night, with a tree, on an old television">
+                    <canvas></canvas>
+                </div>
+                <p class="closing-line mobile-only">Continue to Learn and Grow</p>
+
+                <div class="back-link">
+                    <a href="/" data-barba-history="replace" class="btn">Back to the card</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filled in by js/pages/philosophy.js -->
+        <footer class="timestamp-footer"></footer>
+    </main>
+
+    <!-- include partials/scripts.html -->
+</body>
+</html>

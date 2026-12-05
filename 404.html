@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Netlify shows this page at whatever address wasn't found, however deep, so every path in it
+         is taken from the site's root -->
+    <base href="/">
+    <meta name="robots" content="noindex">
+    <title>Not found</title>
+    <link rel="icon" href="assets/images/icons/main/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/icons/main/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/images/icons/main/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/icons/main/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-barba="wrapper">
+
+    <!-- include partials/shell.html -->
+
+    <main data-barba="container" data-barba-namespace="notfound">
+        <div class="not-found">
+            <section class="not-found-box" aria-labelledby="not-found-title">
+                <div class="card-header"><h1 class="card-label" id="not-found-title">Not found</h1></div>
+                <div class="not-found-body">
+                    <p>* There is nothing here.</p>
+                    <p>* The road you took doesn't go on from this point.</p>
+                    <a href="/" data-barba-history="replace" class="btn">Back to the card</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- include partials/scripts.html -->
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hnan — editor and philosophy enthusiast.">
+    <title>My Card</title>
+    <!-- The address search engines and link previews use for this page (it also answers as index.html), and
+         what a shared link shows: the build draws share.png (build.mjs) -->
+    <link rel="canonical" href="https://there-is.netlify.app/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Hnan">
+    <meta property="og:title" content="My Card">
+    <meta property="og:description" content="Hnan — editor and philosophy enthusiast.">
+    <meta property="og:url" content="https://there-is.netlify.app/">
+    <meta property="og:image" content="https://there-is.netlify.app/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="assets/images/icons/main/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/icons/main/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/images/icons/main/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/icons/main/apple-touch-icon.png">
+    <link rel="manifest" href="assets/images/icons/main/site.webmanifest">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-barba="wrapper">
+
+    <!-- include partials/shell.html -->
+
+    <main data-barba="container" data-barba-namespace="home">
+        <div class="profile-card">
+            <div class="profile-card-inner">
+                <div class="profile-card-front">
+                    <header class="card-header">
+                        <span class="card-label">Player card</span>
+                        <!-- Filled in by js/pages/home.js -->
+                        <a href="/philosophy" data-barba-history="replace" class="card-journey" aria-label="Journey progress on the philosophy page">
+                            <span class="card-journey-level"></span>
+                            <span class="rpg-bar"><span class="rpg-bar-fill"></span></span>
+                            <span class="card-journey-exp"></span>
+                        </a>
+                    </header>
+
+                    <div class="card-body">
+                        <div class="card-identity">
+                            <div class="profile-avatar">
+                                <div class="profile-img-wrapper">
+                                    <a href="/about" data-barba-history="replace" aria-label="Navigate to About Me page">
+                                        <!-- MANUAL: a copy of the GitHub profile photo; it does not follow GitHub. Replace the file to change it. -->
+                                        <img src="assets/images/content/avatar.jpg" alt="Profile Photo" class="profile-img" fetchpriority="high">
+                                    </a>
+                                </div>
+                            </div>
+                            <h1 class="profile-name">Hnan</h1>
+                            <p class="profile-title">Editor &amp; Philosophy Enthusiast</p>
+
+                            <!--! The four icons below: Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0) Copyright 2023 Fonticons, Inc. -->
+                            <div class="social-links">
+                                <a href="#" class="social-link" aria-label="Behance"><svg class="icon" aria-hidden="true" viewBox="0 0 576 512"><path d="M232 237.2c31.8-15.2 48.4-38.2 48.4-74 0-70.6-52.6-87.8-113.3-87.8H0v354.4h171.8c64.4 0 124.9-30.9 124.9-102.9 0-44.5-21.1-77.4-64.7-89.7zM77.9 135.9H151c28.1 0 53.4 7.9 53.4 40.5 0 30.1-19.7 42.2-47.5 42.2h-79v-82.7zm83.3 233.7H77.9V272h84.9c34.3 0 56 14.3 56 50.6 0 35.8-25.9 47-57.6 47zm358.5-240.7H376V94h143.7v34.9zM576 305.2c0-75.9-44.4-139.2-124.9-139.2-78.2 0-131.3 58.8-131.3 135.8 0 79.9 50.3 134.7 131.3 134.7 61.3 0 101-27.6 120.1-86.3H509c-6.7 21.9-34.3 33.5-55.7 33.5-41.3 0-63-24.2-63-65.3h185.1c.3-4.2.6-8.7.6-13.2zM390.4 274c2.3-33.7 24.7-54.8 58.5-54.8 35.4 0 53.2 20.8 56.2 54.8H390.4z"/></svg></a>
+                                <a href="#" class="social-link" aria-label="LinkedIn"><svg class="icon" aria-hidden="true" viewBox="0 0 448 512"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></svg></a>
+                                <a href="#" class="social-link" aria-label="Twitter"><svg class="icon" aria-hidden="true" viewBox="0 0 512 512"><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253z"/></svg></a>
+                                <a href="mailto:your-email@example.com" class="social-link" aria-label="Email"><svg class="icon" aria-hidden="true" viewBox="0 0 512 512"><path d="M64 112c-8.8 0-16 7.2-16 16v22.1L220.5 291.7c20.7 17 50.4 17 71.1 0L464 150.1V128c0-8.8-7.2-16-16-16H64zM48 212.2V384c0 8.8 7.2 16 16 16H448c8.8 0 16-7.2 16-16V212.2L322 328.8c-38.4 31.5-93.7 31.5-132 0L48 212.2zM0 128C0 92.7 28.7 64 64 64H448c35.3 0 64 28.7 64 64V384c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V128z"/></svg></a>
+                            </div>
+                        </div>
+
+                        <div class="card-details">
+                            <!-- Filled in by js/pages/home.js -->
+                            <div class="greeting">
+                                <span class="greeting-text"></span>
+                                <span class="loader"><span></span><span></span><span></span></span>
+                            </div>
+
+                            <h2 class="card-heading">About</h2>
+                            <p class="profile-bio">
+                                I'm a passionate editor and designer with an interest in philosophy. I combine creative technology and deep thinking to create meaningful digital experiences.
+                            </p>
+
+                            <h2 class="card-heading">Skills</h2>
+                            <div class="skills">
+                                <span class="skill-tag">After Effects</span>
+                                <span class="skill-tag">Premiere Pro</span>
+                                <span class="skill-tag">Photoshop</span>
+                                <span class="skill-tag">Blender</span>
+                                <span class="skill-tag" data-reset-egg>Philosophy</span>
+                            </div>
+
+                            <a href="/philosophy" data-barba-history="replace" class="btn" aria-label="Press start: read my philosophy">Press start</a>
+                        </div>
+                    </div>
+
+                    <p class="flip-hint desktop-only">Click my name to see portfolio</p>
+                </div>
+                <div class="profile-card-back">
+                    <h2>My Portfolio</h2>
+                    <div class="portfolio-wrapper">
+                        <img src="assets/images/content/work-in-progress.gif" alt="Portfolio Placeholder" class="portfolio-image" loading="lazy">
+                    </div>
+                    <p class="back-instruction">Click anywhere to close</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- include partials/scripts.html -->
+</body>
+</html>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pages a search engine may list. The journey is left out: it opens only once the philosophy
+     page has been played through, and shows a closed road to anyone arriving straight from a search. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url><loc>https://there-is.netlify.app/</loc></url>
+    <url><loc>https://there-is.netlify.app/about</loc></url>
+    <url><loc>https://there-is.netlify.app/philosophy</loc></url>
+</urlset>

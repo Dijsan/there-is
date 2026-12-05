@@ -1,0 +1,33 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "functions"
+
+# Every file the pages use is published as /s/<hash of its contents>.<extension> (see build.mjs),
+# so a changed file is a new name and all of them can be kept for a year. The pages themselves
+# are re-checked on every visit. Vary on Sec-Fetch-Dest: a copy the browser kept from a page
+# loading the file must not be reused when the file is opened in a tab, or the edge function's
+# refusal (netlify/edge-functions/no-direct-open.js) would never be asked.
+[[headers]]
+  for = "/s/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+    Vary = "Accept-Encoding, Sec-Fetch-Dest"
+
+# Safety for every response. Cross-Origin-Resource-Policy keeps other websites from embedding the
+# site's pictures, sounds, scripts, fonts and art (hotlinking); frame-ancestors and X-Frame-Options
+# keep the pages out of other sites' frames. The Content-Security-Policy allows only this site's
+# own files, and YouTube's player for the journey's music (its script from youtube.com, the player
+# itself from youtube-nocookie.com, js/journey-music.js); styles may be inline because the pages
+# carry style="--rows" (pages.mjs) and scripts set styles; images may be data: and blob: URLs (the
+# dialogue star's mask, textmode's sheets).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cross-Origin-Resource-Policy = "same-origin"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.youtube.com; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

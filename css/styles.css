@@ -1,0 +1,3231 @@
+/*
+ * Contents
+ *   1. Tokens & base
+ *   2. Shared: buttons, utilities, star field
+ *   3. Page transitions
+ *   4. Home: profile card, greeting, mobile banner
+ *   5. Philosophy: backgrounds, title, ASCII art, quotes, marquee, footer
+ *   6. About
+ *   7. Journey
+ *   8. Not found (404.html)
+ *
+ * Breakpoints (mirrored in js/utils.js): mobile <= 768px, small mobile <= 480px.
+ * MANUAL: the two files are kept the same by hand; change a breakpoint in both.
+ */
+
+/* ==========================================================================
+   1. Tokens & base
+   ========================================================================== */
+
+/* Pixel lettering for the RPG layer, served from this site (see vendor.mjs) */
+@font-face {
+    font-family: 'Press Start 2P';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/vendor/press-start-2p.woff2') format('woff2');
+}
+
+/* The reading face, for everything meant to be read rather than glanced at: the bio, the about
+   chapters, the quotes. Also served from this site. */
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/vendor/spectral-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Spectral';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/vendor/spectral-400-italic.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/vendor/spectral-600.woff2') format('woff2');
+}
+
+:root {
+    --blue: #58a6ff;
+    --blue-rgb: 88, 166, 255;
+    --blue-light: #79c0ff;
+    --blue-pale: #a5d8ff;
+    --blue-dark: #3178c6;
+    --text: #c9d1d9;
+    --text-muted: #8b949e;
+    /* The night: between the pixel scene's ground and near hills (js/night-watch.js), so the page
+       and the scene are one sky */
+    --bg: #0a1020;
+    /* A deeper night, nearly black with a little blue left in it, behind the home and about pages,
+       which have no scene to match; the philosophy page keeps --bg */
+    --bg-deep: #06080f;
+    --font-mono: 'Courier New', monospace;
+    --font-pixel: 'Press Start 2P', 'Courier New', monospace; /* see @font-face above */
+    --font-serif: 'Spectral', Georgia, serif; /* see @font-face above */
+    --rpg-gold: #ffe45c;
+    /* The frame every box on the site wears, as the RPG dialogue box does */
+    --frame: 3px solid #fff;
+    /* What every box is filled with: the night scene's ground (js/night-watch.js), of the same night
+       as the sky behind it, so a box reads as part of the scene, not a hole in it. It is darker than
+       the philosophy page's --bg and a shade lighter than --bg-deep. */
+    --panel: #070b12;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html,
+    body {
+        scroll-behavior: auto;
+    }
+}
+
+/* `clip` cuts off sideways overflow like `hidden`, but doesn't turn <body> into a scroll
+   container, which would stop `position: sticky` (the about page's nav) from working. */
+body {
+    overflow-x: clip;
+}
+
+html {
+    /* Phones enlarge some blocks of text on wide layouts ("Desktop site") and in landscape,
+       which throws the proportions off; keep every size as written. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Phones flood whatever is tapped with their own translucent blue (seen on Android in
+       Instagram's browser, on the buttons and the dialogue box). The interface is black, white,
+       grey and gold only, and every button shows its own press (.is-pressed), so none is drawn. */
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-width: thin;
+    scrollbar-color: var(--text-muted) var(--bg-deep);
+}
+
+body {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family: var(--font-mono);
+    text-align: center;
+}
+
+img {
+    -webkit-user-drag: none;
+}
+
+/* Lenis (smooth wheel scrolling on the philosophy page) animates the scroll position
+   itself, so the native smooth behaviour must be off while it runs. */
+html.lenis {
+    scroll-behavior: auto;
+}
+
+/* Selected text: a grey-white wash with white letters; gold is kept for what the pointer is on */
+::selection {
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+}
+
+/* Fallback for browsers without scrollbar-color (Safari) */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-deep);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--text-muted);
+    border: 2px solid var(--bg-deep);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: #fff;
+}
+
+/* ==========================================================================
+   2. Shared
+   ========================================================================== */
+
+/* The RPG button: a black box in the white frame, lettered in pixels. Under the pointer the frame
+   and lettering turn gold; pressed, it drops 2px, at once, as a sprite would. */
+.btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 12px 18px;
+    border: var(--frame);
+    background: var(--panel);
+    color: #fff;
+    font-family: var(--font-pixel);
+    font-size: 11px;
+    line-height: 1.5;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn:hover,
+.btn:focus-visible {
+    border-color: var(--rpg-gold);
+    color: var(--rpg-gold);
+    outline: none;
+}
+
+/* A pixel arrow saying "go on", drawn rather than typed: the pixel font has no arrow glyph */
+.btn::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 10px;
+    margin-left: 12px;
+    vertical-align: -1px;
+    background: currentColor;
+    /* Drawn in 2px pixels, the size of the lettering's own */
+    clip-path: polygon(0 0, 2px 0, 2px 2px, 4px 2px, 4px 4px, 6px 4px, 6px 6px, 4px 6px, 4px 8px,
+        2px 8px, 2px 10px, 0 10px);
+}
+
+/* .is-pressed is the press as js/utils.js holds it, long enough to be seen on a quick click */
+.btn:active,
+.btn.is-pressed {
+    transform: translateY(2px);
+}
+
+@media (min-width: 769px) {
+    .btn {
+        margin-top: 15px;
+        padding: 14px 22px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .btn {
+        max-width: 90%;
+        margin-top: 15px;
+        padding: 10px 14px;
+        font-size: 10px;
+    }
+}
+
+/* Which variant shows depends on the width alone, never on the kind of pointer: a phone
+   with "Desktop site" switched on lays the page out about 980px wide and must get the
+   whole desktop page, not a mix of the two. */
+@media (max-width: 768px) {
+    .desktop-only {
+        display: none !important;
+    }
+}
+
+@media (min-width: 769px) {
+    .mobile-only {
+        display: none !important;
+    }
+}
+
+/* On the first load the page waits, covered, for its entrance (the wipe in js/transitions.js),
+   which starts from it hidden. Shown before the scripts arrive, it would appear, stand still, and
+   vanish as the entrance began (the stylesheet is in the page, so it paints that early).
+   js/main.js sets .scripts-started at once, so the pages moved to later are never held; if the
+   scripts never come, the page shows itself after 3 s. */
+html:not(.scripts-started) main {
+    opacity: 0;
+    animation: showWithoutScripts 0s 3s forwards;
+}
+
+/* While it waits on a slow first load, a pixel star in the middle of the screen says something is
+   coming: the dialogue's star (see .greeting-text::before) drawn three times over, on the stars'
+   3px grid. It comes up only after 0.8 s, so a quick load never shows it, and goes when the
+   scripts start or the page shows itself at 3 s. It is in the stylesheet alone, as nothing of the
+   site's script has run yet. */
+.waiting-star {
+    display: none;
+}
+
+html:not(.scripts-started) .waiting-star {
+    display: block;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    color: var(--blue-pale);
+    transform: translate(-50%, -50%) scale(3);
+    visibility: hidden;
+    animation: waitingStar 3s step-end forwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.scripts-started) .waiting-star {
+        /* Twinkling twice as often as the dialogue's, so it reads as waiting, not resting */
+        animation: waitingStar 3s step-end forwards, starTwinkle 1.4s 0.8s step-end infinite;
+    }
+}
+
+/* Set by js/main.js when an animation library didn't load: nothing will reveal what is hidden
+   for the scroll animations, so it is shown as it is. */
+.no-animation .ascii-figure-section,
+.no-animation .ascii-image-container,
+.no-animation .quote-container,
+.no-animation .continuous-text-wrapper {
+    opacity: 1;
+}
+
+.no-animation .line-separator {
+    transform: none;
+}
+
+/* Every box on the site is the RPG dialogue box: filled with the night (--panel), a white frame,
+   square corners and no shadow, so the boxes read as one game's interface rather than a stack of floating cards. */
+.profile-card-front,
+.profile-card-back,
+.about-nav,
+.about-section,
+.not-found-box,
+.quote {
+    border: var(--frame);
+    border-radius: 0;
+    background: var(--panel);
+    box-shadow: none;
+}
+
+/* Read by screen readers, never seen */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Star field: a canvas drawn by js/stars.js */
+.stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    /* The height with the browser's bars hidden: it stays the same while a phone's address bar
+       slides in and out, so the field isn't resized (and the stars shifted) on every scroll. */
+    height: 100lvh;
+    pointer-events: none;
+}
+
+/* The banded night sky behind the stars, also drawn by js/stars.js, which sizes it to a whole
+   number of its pixels; stretched without smoothing, so every pixel stays a hard-edged square */
+.sky {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -2;
+    pointer-events: none;
+    image-rendering: pixelated;
+}
+
+/* ==========================================================================
+   3. Page transitions
+   ========================================================================== */
+
+.transition-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10000;
+    width: 100%;
+    height: 100vh;
+    background: var(--bg-deep); /* the deep night of home and about */
+    transform: translateY(100%);
+    pointer-events: none;
+    will-change: transform;
+}
+
+.transition-greeting {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10001; /* above the overlay */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100vh;
+    color: #fff;
+    font-family: var(--font-pixel);
+    font-size: 7vw;
+    font-weight: normal;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (max-width: 768px) {
+    .transition-greeting {
+        font-size: 18vw;
+    }
+}
+
+/* The journey's title, shown on the overlay on the way there (js/transitions.js) */
+.transition-title {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10001; /* above the overlay */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100vh;
+    color: #fff;
+    font-family: var(--font-pixel);
+    font-size: 3.5vw;
+    font-weight: normal;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (max-width: 768px) {
+    .transition-title {
+        font-size: 7vw;
+    }
+}
+
+/* ==========================================================================
+   4. Home
+   ========================================================================== */
+
+main[data-barba-namespace="home"] {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* --- Profile card: a character sheet in the look of the philosophy page's RPG layer --- */
+
+.profile-card {
+    width: 100%;
+    max-width: 760px;
+    perspective: 1400px;
+}
+
+/* Both faces share one grid cell, so the card is as tall as its content needs */
+.profile-card-inner {
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 0.8s;
+    will-change: transform;
+}
+
+.profile-card.flipped .profile-card-inner {
+    transform: rotateY(180deg);
+}
+
+.profile-card-front,
+.profile-card-back {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    backface-visibility: hidden;
+}
+
+.profile-card-front {
+    transform: translateZ(0);
+}
+
+.profile-card-back {
+    align-items: center;
+    justify-content: space-between;
+    padding: 30px;
+    transform: rotateY(180deg);
+    cursor: pointer;
+}
+
+/* Header strip: a label and the journey so far */
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    border-bottom: 2px solid #fff;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* The box's name, in the pixel lettering of the status bar and the save point */
+.card-label {
+    color: #fff;
+    font-family: var(--font-pixel);
+    font-size: 9px;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+/* Progress on the philosophy page, drawn like its status bar (.rpg-hud) */
+.card-journey {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-weight: bold;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.card-journey-level {
+    color: var(--rpg-gold);
+}
+
+/* The bar itself is the status bar's (.rpg-bar), at a smaller size */
+.card-journey .rpg-bar {
+    flex: none;
+    width: 90px;
+    height: 10px;
+}
+
+.card-journey:hover .rpg-bar,
+.card-journey:focus-visible .rpg-bar {
+    border-color: var(--rpg-gold);
+}
+
+/* Who it is on the left, what they say and do on the right */
+.card-body {
+    display: grid;
+    flex-grow: 1;
+    grid-template-columns: 250px 1fr;
+}
+
+.card-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 34px 20px;
+    border-right: 2px solid #fff;
+}
+
+.card-details {
+    min-width: 0;
+    padding: 26px 30px 30px;
+    text-align: left;
+}
+
+.profile-avatar {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin-bottom: 30px;
+}
+
+/* A dashed orbit with one small planet */
+.profile-avatar::before,
+.profile-avatar::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.profile-avatar::before {
+    inset: -12px;
+    border: 1px dashed rgba(255, 255, 255, 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .profile-avatar::before {
+        animation: rotate 40s linear infinite;
+    }
+}
+
+/* The planet travels by itself: js/pages/home.js lets it drift along the orbit, forwards and back,
+   through --planet. Without that it rests at the top. */
+.profile-avatar::after {
+    inset: -15px;
+    background: radial-gradient(circle at 50% 3px, #fff 0 3px, transparent 4px);
+    transform: rotate(var(--planet, 0deg));
+}
+
+/* The portrait wears the same white frame as the boxes; the frame turns gold under the pointer,
+   as the links do, to say it leads somewhere */
+.profile-img-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border: var(--frame);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.profile-img-wrapper:hover,
+.profile-img-wrapper:has(a:focus-visible) {
+    border-color: var(--rpg-gold);
+}
+
+.profile-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-name {
+    margin-bottom: 14px;
+    color: #fff;
+    font-family: var(--font-pixel);
+    font-size: 20px;
+    font-weight: normal;
+    line-height: 1.3;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .profile-name {
+        animation: colorPulse 5s infinite;
+    }
+}
+
+.profile-title {
+    color: var(--text-muted);
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+.social-links {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.social-link {
+    color: #fff;
+    font-size: 20px;
+}
+
+/* The icons are inline drawings sized by the link's font size, as the icon font they replace was */
+.social-link .icon {
+    display: inline-block;
+    height: 1em;
+    fill: currentColor;
+    vertical-align: -0.125em;
+}
+
+.social-link:hover,
+.social-link:focus-visible {
+    color: var(--rpg-gold);
+}
+
+/* Section labels, in pixel lettering like the box names */
+.card-heading {
+    margin: 24px 0 10px;
+    color: var(--text-muted);
+    font-family: var(--font-pixel);
+    font-size: 9px;
+    font-weight: normal;
+    line-height: 1.6;
+}
+
+/* The marker: a 7px pixel crystal, lit on its left side, that turns on its axis in four steps
+   (see crystalTurn). It takes the room the '> ' it replaced took, so the text hasn't moved. */
+.card-heading::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 14px;
+    vertical-align: 1px;
+    background: linear-gradient(90deg, #fff 3px, var(--text-muted) 3px);
+    clip-path: polygon(
+        3px 0, 4px 0, 4px 1px, 5px 1px, 5px 2px, 6px 2px, 6px 3px, 7px 3px, 7px 4px, 6px 4px,
+        6px 5px, 5px 5px, 5px 6px, 4px 6px, 4px 7px, 3px 7px, 3px 6px, 2px 6px, 2px 5px, 1px 5px,
+        1px 4px, 0 4px, 0 3px, 1px 3px, 1px 2px, 2px 2px, 2px 1px, 3px 1px
+    );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .card-heading::before {
+        animation: crystalTurn 1.6s step-end infinite;
+    }
+
+    /* A second heading on the same card turns out of step with the first */
+    .card-heading ~ .card-heading::before {
+        animation-delay: -0.6s;
+    }
+}
+
+.profile-bio {
+    max-width: 62ch;
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: 17px;
+    line-height: 1.65;
+}
+
+.skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Inventory slots: square, framed, plain text */
+.skill-tag {
+    padding: 5px 10px;
+    border: 2px solid var(--text-muted);
+    color: var(--text);
+    font-size: 13px;
+    user-select: none;
+}
+
+.skill-tag:hover {
+    border-color: var(--rpg-gold);
+    color: #fff;
+}
+
+.card-details .btn {
+    margin-top: 26px;
+}
+
+/* The note that rides beside the pointer on the start button, on screens bigger than the
+   philosophy page was laid out for (js/pages/home.js). A small dialogue box: the night inside the
+   white frame, Courier, no fade; it is there or it isn't. Fixed, so it lives on <body>. */
+.screen-tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1002;
+    max-width: 260px;
+    padding: 8px 12px;
+    border: var(--frame);
+    background: var(--panel);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.4;
+    pointer-events: none;
+}
+
+.screen-tip[hidden] {
+    display: none;
+}
+
+.flip-hint,
+.back-instruction {
+    color: var(--text-muted);
+    font-family: var(--font-serif);
+    font-style: italic;
+}
+
+.flip-hint {
+    padding: 9px;
+    border-top: 2px solid #fff;
+    font-size: 14px;
+}
+
+.profile-card-back h2 {
+    color: #fff;
+    font-family: var(--font-pixel);
+    font-size: 16px;
+    font-weight: normal;
+}
+
+.portfolio-wrapper {
+    margin: 20px 0;
+}
+
+.portfolio-image {
+    display: block;
+    max-width: 100%;
+    max-height: 300px;
+}
+
+@media (min-width: 769px) {
+    .profile-name {
+        cursor: pointer; /* flips the card */
+    }
+
+    .profile-name:hover {
+        color: var(--rpg-gold);
+        animation: none;
+    }
+}
+
+/* One column; the card doesn't flip here, so its back isn't needed */
+@media (max-width: 768px) {
+    .profile-card {
+        max-width: 420px;
+        margin: 25px auto;
+    }
+
+    .profile-card-back {
+        display: none;
+    }
+
+    /* ...and a card flipped on a wider screen turns back to its front */
+    .profile-card.flipped .profile-card-inner {
+        transform: none;
+    }
+
+    .card-body {
+        grid-template-columns: 1fr;
+    }
+
+    .card-identity {
+        padding: 34px 20px 6px;
+        border-right: none;
+    }
+
+    .card-details {
+        padding: 20px 20px 28px;
+        text-align: center;
+    }
+
+    .skills {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .card-header {
+        padding: 10px 12px;
+        font-size: 11px;
+    }
+
+    .card-journey .rpg-bar {
+        width: 56px;
+    }
+
+    .profile-avatar {
+        width: 110px;
+        height: 110px;
+    }
+
+    .profile-name {
+        font-size: 18px;
+    }
+
+    .card-details {
+        padding: 18px 14px 24px;
+    }
+
+    .profile-bio {
+        font-size: 16px;
+        line-height: 1.6;
+    }
+
+    .skill-tag {
+        font-size: 12px;
+    }
+}
+
+/* Too narrow for the label and the whole readout: the level and the bar stay */
+@media (max-width: 350px) {
+    .card-journey-exp {
+        display: none;
+    }
+}
+
+/* --- Greeting: spoken in a dialogue box like the philosophy page's (filled in by js/pages/home.js) --- */
+
+.greeting {
+    min-height: calc(1.5em + 24px); /* one line, so the box doesn't jump when the text arrives */
+    padding: 10px 14px;
+    border: 2px solid #fff;
+    background: var(--panel);
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+/* In the one-column card a greeting takes up to two lines; reserving both keeps the card still while it is typed */
+@media (max-width: 768px) {
+    .greeting {
+        min-height: calc(3em + 24px);
+    }
+}
+
+/* The star a line of dialogue opens with, here and on the mobile banner: a 7px pixel star that
+   twinkles now and then (see starTwinkle). The mask holds its three frames side by side:
+   the whole star, its diagonals, its upright cross. The first load's waiting star is the same one. */
+.greeting-text::before,
+.mobile-alert-text::before {
+    content: '';
+    display: inline-block;
+    margin-right: 9px;
+    vertical-align: 1px;
+}
+
+.greeting-text::before,
+.mobile-alert-text::before,
+.waiting-star {
+    width: 7px;
+    height: 7px;
+    /* The frames cut the star out of the text's own colour, as a typed "*" would have it. */
+    --star-frames: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 3h1v1h-1zM1 1h1v1h-1zM1 3h1v1h-1zM1 5h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM3 0h1v1h-1zM3 1h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM3 5h1v1h-1zM3 6h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM5 1h1v1h-1zM5 3h1v1h-1zM5 5h1v1h-1zM6 3h1v1h-1zM8 1h1v1h-1zM9 2h1v1h-1zM10 3h1v1h-1zM11 4h1v1h-1zM12 5h1v1h-1zM12 1h1v1h-1zM11 2h1v1h-1zM9 4h1v1h-1zM8 5h1v1h-1zM17 0h1v1h-1zM17 1h1v1h-1zM17 2h1v1h-1zM17 3h1v1h-1zM17 4h1v1h-1zM17 5h1v1h-1zM17 6h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1z'/%3E%3C/svg%3E");
+    background: currentColor;
+    -webkit-mask: var(--star-frames) 0 0 / 21px 7px no-repeat;
+    mask: var(--star-frames) 0 0 / 21px 7px no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .greeting-text::before,
+    .mobile-alert-text::before {
+        animation: starTwinkle 2.8s step-end infinite;
+    }
+}
+
+/* Three pulsing dots, shown in place of the text while the greeting loads */
+.loader {
+    position: relative;
+    display: none;
+    width: 40px;
+    height: 10px;
+    vertical-align: middle;
+}
+
+.greeting.loading .loader {
+    display: inline-block;
+}
+
+.greeting.loading .greeting-text {
+    display: none;
+}
+
+.loader span {
+    position: absolute;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    background-color: #fff;
+    animation: loaderPulse 0.8s infinite ease-in-out;
+}
+
+.loader span:nth-child(1) {
+    left: 0;
+    animation-delay: -0.32s;
+}
+
+.loader span:nth-child(2) {
+    left: 12px;
+    animation-delay: -0.16s;
+}
+
+.loader span:nth-child(3) {
+    left: 24px;
+}
+
+/* --- Mobile banner (animated by js/pages/home.js) ---
+   Framed like the greeting and the philosophy page's dialogue box: black, a white frame, a line
+   that opens with "*". The gold bar along its foot runs out as its time does. */
+
+.mobile-alert-container {
+    position: fixed;
+    top: 20px;
+    right: 15px;
+    left: 15px;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 8px 15px 14px;
+    overflow: hidden;
+    border: 3px solid #fff;
+    background: var(--panel);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    color: #fff;
+    font-weight: bold;
+    text-align: left;
+    transform: translateY(-70px);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.mobile-alert-container.is-open {
+    pointer-events: auto;
+}
+
+.mobile-alert-text {
+    flex-grow: 1;
+    padding-left: 16px; /* the lines hang clear of the star (drawn with the greeting's, above) */
+    font-size: 13px;
+    line-height: 1.5;
+    text-indent: -16px;
+}
+
+.mobile-alert-close {
+    flex: none;
+    align-self: center;
+    width: 36px; /* room for a thumb */
+    height: 36px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--rpg-gold);
+    font: inherit;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.mobile-alert-close:active {
+    color: #fff;
+}
+
+.mobile-alert-timer-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background-color: var(--rpg-gold);
+    transform-origin: left center;
+}
+
+@media (min-width: 769px) {
+    .mobile-alert-container {
+        display: none;
+    }
+}
+
+/* ==========================================================================
+   5. Philosophy
+   ========================================================================== */
+
+body.philosophy-page {
+    display: block;
+    padding: 30px 15px;
+    background: var(--bg); /* the night scene's own sky (see --bg) */
+}
+
+main[data-barba-namespace="philosophy"] {
+    position: relative;
+    z-index: 1; /* keeps the content above the meteor background */
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.philosophy-page .container {
+    max-width: 800px;
+    margin: 0 auto;
+    animation: fadeIn 1.5s ease-in;
+}
+
+.spacer {
+    height: 20px;
+}
+
+.back-link {
+    margin-top: 50px;
+}
+
+/* --- Background layers (in the persistent shell, shown on this page only) --- */
+
+.philosophy-bg {
+    display: none;
+    pointer-events: none;
+}
+
+.philosophy-page .philosophy-bg {
+    display: block;
+}
+
+/* Drawn at one bitmap pixel per CSS pixel (js/meteors.js) and stretched to the screen; stretched
+   without smoothing, so the meteors' square pixels keep their hard edges on any screen */
+#meteor-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+
+/* The wisp of a star that keeps the mouse pointer company (js/cursor-star.js): drawn in the stars' art
+   pixels and stretched without smoothing; over the page, under the RPG status bar and dialogue box */
+.cursor-star {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 895;
+    pointer-events: none;
+    image-rendering: pixelated;
+}
+
+/* Scroll progress: a falling star that comes down the left edge as the page is read, over a dotted
+   track (js/scroll-indicator.js). The first "dot" is the star, the other three its tail, drawn out
+   behind it while it moves and hidden behind it when it stops. Drawn in 3px pixels, like the sky. */
+#scroll-circle-container {
+    position: fixed;
+    top: 0;
+    left: 30px;
+    z-index: 890; /* above the page, behind the RPG status bar and dialogue box (.rpg-ui) */
+    width: 60px;
+    height: 100vh;
+    will-change: opacity;
+}
+
+/* The track: one 3px pixel every 12px, the way down the page */
+#scroll-circle-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 1.5px);
+    width: 3px;
+    background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.12) 0 3px, transparent 3px 12px);
+}
+
+.scroll-circle-dot {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 3px;
+    height: 3px;
+    background-color: #fff;
+    transform: translateX(-50%);
+    will-change: transform;
+}
+
+/* The star: a seven-pixel sparkle, its points one pixel thick round a three-pixel core */
+.scroll-circle-dot:first-child {
+    z-index: 1;
+    width: 21px;
+    height: 21px;
+    clip-path: polygon(9px 0, 12px 0, 12px 6px, 15px 6px, 15px 9px, 21px 9px, 21px 12px, 15px 12px,
+        15px 15px, 12px 15px, 12px 21px, 9px 21px, 9px 15px, 6px 15px, 6px 12px, 0 12px, 0 9px, 6px 9px,
+        6px 6px, 9px 6px);
+}
+
+/* The tail: single pixels lined up on the star's middle, each fainter than the one before */
+.scroll-circle-dot:nth-child(n + 2) {
+    top: 9px;
+}
+
+.scroll-circle-dot:nth-child(2) {
+    opacity: 0.85;
+}
+
+.scroll-circle-dot:nth-child(3) {
+    opacity: 0.6;
+}
+
+.scroll-circle-dot:nth-child(4) {
+    opacity: 0.35;
+}
+
+/* --- Title with typewriter caret --- */
+
+.philosophy-page h1 {
+    position: relative;
+    margin-bottom: 40px;
+    color: #fff;
+    font-family: var(--font-pixel);
+    font-size: 30px;
+    font-weight: normal;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+.type-animation {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+/* A drawn block rather than a "|" glyph, so the caret is as square as the pixel lettering and
+   never takes a line of its own. */
+.type-animation::after {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    margin-left: 0.15em;
+    /* Takes up no room of its own, so it can never be pushed onto a line by itself when the
+       title fills the screen's width */
+    margin-right: -0.65em;
+    background: #fff;
+    vertical-align: -0.1em;
+}
+
+/* Blink only once typing has finished (data-typing is set by js/pages/philosophy.js) */
+.type-animation[data-typing="false"]::after {
+    animation: blinkCaret 0.75s step-end infinite;
+}
+
+/* --- ASCII art (text is fetched into a <pre> by js/pages/philosophy.js) --- */
+
+/* Each piece says how many rows it has (--rows, in philosophy.html), and its place is kept at
+   that height while the text loads, so its arrival doesn't push the rest of the page down.
+   --art-line is the height of one row: the <pre>'s font size times its line height. */
+.ascii-art {
+    --art-line: 12px;
+    position: relative;
+    max-width: 100%;
+    min-height: calc(var(--rows, 4) * var(--art-line));
+}
+
+/* The hourglass is sized by its height, so it stands about as tall as the image beside it
+   however many rows it is drawn in; its type follows from the row height. */
+.ascii-figure-section .ascii-art {
+    --art-height: 209px;
+    --art-line: calc(var(--art-height) / var(--rows, 19));
+}
+
+.ascii-content-wrapper {
+    display: inline-block;
+    max-width: 100%;
+    text-align: left;
+}
+
+.loading-indicator {
+    padding: 10px;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-style: italic;
+    opacity: 0.7;
+}
+
+.loading-indicator.is-error {
+    color: #ff6b6b;
+}
+
+/* The art is one blue, with a hard-edged band of white passing over it now and then. The band
+   moves in steps, as everything drawn in pixels here does. */
+.ascii-art pre {
+    display: inline-block;
+    --shine: linear-gradient(45deg, var(--blue) 46%, var(--blue-pale) 46% 54%, var(--blue) 54%);
+    background: var(--shine);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    font-family: monospace;
+    font-size: 10px;
+    line-height: 1.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ascii-art pre {
+        animation: shine 8s steps(24) infinite;
+    }
+}
+
+/* Mouse-reactive banners (js/ascii-interactive.js): a lantern's light follows the pointer, in two
+   hard rings like a pixel game's, layered over the shine. Its layer is exactly box-sized, so the shine animation's
+   background-position has no effect on it. */
+.ascii-art pre.is-interactive {
+    background-image:
+        radial-gradient(
+            circle 110px at var(--mx, -999px) var(--my, -999px),
+            #fff 0 40%,
+            var(--blue-pale) 40% 70%,
+            transparent 70%
+        ),
+        var(--shine);
+    background-size: 100% 100%, 200% auto;
+    cursor: crosshair;
+    user-select: none;
+}
+
+/* --- The closing scene: a pixel-art street at night, drawn by js/street-scene.js --- */
+
+/* The one colour piece of art, the owner's choice (2026-10-24), after a picture and a video they
+   gave: drawn 172 x 58 pixels, shown at --px screen pixels each, through an old television
+   (js/crt.js) whose soft bloom is the site's one glow. MANUAL: the size is the script's WIDTH and
+   HEIGHT, and --px its SCREEN_PIXELS. */
+.street-scene {
+    --px: 3px;
+    width: calc(172 * var(--px));
+    height: calc(58 * var(--px));
+    margin-inline: auto; /* centred where the closing is one column, as the art there was */
+    background: #000; /* the television's own black, round its curved picture */
+    cursor: crosshair;
+}
+
+.street-scene canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The town the banner turns into (js/night-village.js): laid over the banner's text, whose box
+   it takes, in hard-edged pixels. It lets clicks through while it changes; the script stops
+   them once the town stands. */
+.night-village {
+    position: absolute;
+    image-rendering: pixelated;
+    pointer-events: none;
+    cursor: crosshair;
+}
+
+/* Figure + image pair; revealed and slid apart on scroll */
+.ascii-figure-section {
+    position: relative;
+    margin: 40px auto;
+    white-space: nowrap;
+    opacity: 0;
+}
+
+.ascii-figure-section .ascii-art,
+.ascii-image-container {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* A band of light that steps diagonally across the figure, then rests before the next pass. It
+   is one band over the figure's blue, not a repeating pattern, so no pass ever jumps; its edges
+   are hard, pale then white then pale, like a pixel sprite's shading. */
+.ascii-figure-section pre {
+    background-image:
+        linear-gradient(
+            -45deg,
+            transparent 42%,
+            var(--blue-pale) 42% 47%,
+            #fff 47% 53%,
+            var(--blue-pale) 53% 58%,
+            transparent 58%
+        ),
+        linear-gradient(var(--blue), var(--blue));
+    background-repeat: no-repeat;
+    background-size: 300% 300%, 100% 100%;
+    background-position: 100% 100%, 0 0; /* the band waits off the top left */
+    /* Its outline is all thin strokes ("|", "\", "/"); bold type gives it body */
+    font-weight: bold;
+    font-size: calc(var(--art-line) / 1.1);
+    line-height: 1.1;
+    animation: none; /* not the other art's shine; its own sweep is below */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ascii-figure-section pre {
+        animation: hourglassSweep 6s steps(30) infinite;
+    }
+}
+
+.ascii-image-container {
+    position: relative;
+    margin-left: 40px;
+    overflow: hidden;
+    border: var(--frame);
+    opacity: 0;
+}
+
+.ascii-adjacent-image {
+    display: block;
+    max-width: 150px;
+    height: auto;
+}
+
+/* The image redrawn in characters while hovered (js/ascii-image.js) */
+.ascii-image-container canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* Caption that slides up over the image on hover */
+.image-hover-text {
+    position: absolute;
+    z-index: 1;
+    bottom: 10px;
+    left: 0;
+    width: 100%;
+    padding: 8px 0;
+    border-block: 2px solid #fff;
+    background-color: var(--panel);
+    color: #fff;
+    font-size: 12px;
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.ascii-image-container:hover .image-hover-text {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+/* --- Quotes --- */
+
+.quotes-container {
+    width: 100%;
+    max-width: 800px;
+    margin: 10px auto;
+}
+
+/* Hidden until revealed on scroll by js/pages/philosophy.js */
+.quote-container {
+    display: flow-root; /* keeps each quote's margins from collapsing into its neighbours */
+    max-width: 600px;
+    margin: 0 auto;
+    opacity: 0;
+}
+
+/* A speech box: the words in the reading face, the speaker's name under them in pixels */
+.quote {
+    margin: 10px 0;
+    padding: 15px;
+    color: var(--text-muted);
+    font-family: var(--font-serif);
+    font-size: 17px;
+    line-height: 1.55;
+    text-align: left;
+}
+
+/* The card in play (pointed at, chosen with the keyboard, or speaking with its portrait up) lights
+   its frame in the night's blue, as the words inside light up */
+.quote:hover,
+.quote:focus-visible,
+.quote.is-speaking {
+    border-color: var(--blue-light);
+    outline: none;
+}
+
+/* The words in a quote that light up. They sit inside .quote-text, which keeps the sentence one
+   piece where .quote is a flex column. js/pages/philosophy.js splits them into letters, numbered
+   within their quote (--i) and across all the quotes (--n), so the glow runs through them in
+   reading order.
+
+   Each letter has two levels of light, 0-1: --lit, eased in and out letter by letter when the
+   quote is hovered (wide screens), speaking (its portrait is up) or shown by the tour, and
+   --beckon, the hint's wave. It shows the brighter of the two, so one never cuts the other off.
+   Registered, so that they can be animated. */
+@property --lit {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+
+@property --beckon {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+
+.quote-char {
+    --glow: max(var(--lit), var(--beckon));
+    color: color-mix(in srgb, #fff calc(var(--glow) * 100%), var(--text-muted));
+    /* soft white */
+    text-shadow:
+        0 0 1px rgb(255 255 255 / calc(var(--glow) * 0.5)),
+        0 0 7px rgb(255 255 255 / calc(var(--glow) * 0.4));
+    transition: --lit 0.6s ease;
+    transition-delay: calc(var(--i, 0) * 25ms); /* lights up, and goes out, letter by letter */
+}
+
+/* Speaking: its portrait is up (js/portraits.js), after a click or, on touch screens, a tap */
+.quote.is-speaking .quote-char,
+.quotes-container.rpg-highlight .quote-char {
+    --lit: 1;
+}
+
+/* Lit, on every screen, while a quote has the keyboard's focus */
+.quote:focus-visible .quote-char {
+    --lit: 1;
+}
+
+/* After the tour, a soft glow reads through the words, one quote after another, to invite a
+   hover; each quote's stops once it has been hovered or tapped. Only while the quotes are on
+   screen (.is-in-view), as the wave restyles every letter on every frame (js/rpg.js). */
+.is-in-view .quote.is-beckoning .quote-char {
+    animation: quoteRead 7s ease-in-out infinite;
+    animation-delay: calc(var(--n, 0) * 70ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .quote-char {
+        transition-delay: 0s;
+    }
+
+    .quote.is-beckoning .quote-char {
+        animation: none;
+        --beckon: 1;
+    }
+}
+
+.attribution {
+    margin-top: 12px;
+    color: #fff;
+    font-family: var(--font-pixel);
+    font-size: 9px;
+    line-height: 1.6;
+    text-align: right;
+}
+
+/* Portrait of whoever said a quote, popped up when the quote is clicked (js/portraits.js).
+   Framed like the dialogue box, and kept below the RPG layer. */
+.portrait-pop {
+    position: fixed;
+    z-index: 880;
+    padding: 8px 8px 6px;
+    border: 3px solid #fff;
+    background: var(--panel);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transform-origin: bottom center;
+    animation: portraitPop 0.25s steps(5) both;
+}
+
+.portrait-pop[hidden] {
+    display: none;
+}
+
+.portrait-pop.is-below {
+    transform-origin: top center;
+}
+
+.portrait-pop img {
+    display: block;
+    width: 168px;
+    height: 210px;
+    image-rendering: pixelated;
+}
+
+.portrait-pop figcaption {
+    margin-top: 6px;
+    color: var(--rpg-gold);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+}
+
+.portrait-credit {
+    display: block;
+    max-width: 168px;
+    margin-top: 3px;
+    color: #999;
+    font-size: 9px;
+    line-height: 1.3;
+}
+
+.portrait-credit[hidden] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portrait-pop {
+        animation: none;
+    }
+}
+
+/* --- Night watch: a pixel-art scene drawn by js/night-watch.js --- */
+
+/* Its height follows the screen's, so that whatever the screen, what comes after it starts
+   below the fold. The script sizes the canvas inside to whole screen pixels per art pixel. */
+.night-watch {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    height: clamp(300px, 62vh, 600px);
+    margin: 20px auto;
+    /* The hills run off both sides; fade them out instead of cutting them */
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+
+.night-watch canvas {
+    display: block;
+    image-rendering: pixelated;
+}
+
+/* Nothing draws it when the page's scripts didn't start (see .no-animation) */
+.no-animation .night-watch {
+    display: none;
+}
+
+/* --- Marquee between two lines --- */
+
+.continuous-text-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 700px;
+    margin: 40px auto;
+    overflow: hidden;
+    opacity: 0; /* revealed on scroll */
+}
+
+/* The same 2px white rule as the boxes' header strips */
+.line-separator {
+    height: 2px;
+    margin: 15px 0;
+    background: #fff;
+    transform: scaleX(0); /* drawn in on reveal */
+}
+
+.line-above {
+    transform-origin: left center;
+}
+
+.line-below {
+    transform-origin: right center;
+}
+
+.continuous-text {
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+/* Two copies of the text side by side; shifting by half the width loops seamlessly */
+.continuous-text p {
+    display: inline-flex;
+    animation: marquee 40s linear infinite;
+}
+
+.continuous-text span {
+    padding-right: 3ch;
+}
+
+/* Once js/textmode-marquee.js has taken over, its canvas shows the text; the paragraph stays for screen readers */
+.continuous-text canvas {
+    display: none; /* until it is ready to draw */
+    /* textmode.js listens for touches on its canvas and stops them from scrolling the page;
+       letting them fall through to the wrapper keeps the strip scrollable on phones */
+    pointer-events: none;
+}
+
+.continuous-text-wrapper.is-textmode .continuous-text canvas {
+    display: block;
+}
+
+.continuous-text-wrapper.is-textmode .continuous-text p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    animation: none;
+}
+
+/* --- RPG layer (built by js/rpg.js) --- */
+
+/* Room for the fixed status bar */
+body.philosophy-page {
+    padding-bottom: 80px;
+}
+
+.rpg-ui {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-weight: bold;
+    pointer-events: none; /* only the bar and an open dialogue catch clicks */
+}
+
+/* Leaving the journey: gone from sight at once, though kept a moment while the music fades out
+   (js/pages/journey.js). An open dialogue box and a chosen answer's arrow set a visibility of their
+   own, and the box fades it out over a transition, so this has to win over both. Any page's
+   dialogue box takes the class alone as a page move begins (js/main.js), so it isn't seen fading
+   out under the overlay. */
+.rpg-ui.is-leaving,
+.rpg-ui.is-leaving *,
+.rpg-ui.is-leaving *::before,
+.rpg-dialog.is-leaving,
+.rpg-dialog.is-leaving *,
+.rpg-dialog.is-leaving *::before {
+    visibility: hidden !important;
+    transition: none !important;
+}
+
+/* Dialogue box: black with a white frame, text typed out line by line */
+.rpg-dialog {
+    width: min(560px, 100% - 24px);
+    min-height: 4.6em;
+    padding: 12px 16px;
+    border: 3px solid #fff;
+    background: var(--panel);
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(8px);
+    cursor: pointer;
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+}
+
+.rpg-dialog.is-open {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+
+.rpg-dialog-text {
+    white-space: pre-line;
+}
+
+/* Each line of a message, its wrapped part indented past the "* " it opens with, as the old RPGs
+   set their text. The dialogue is in Courier, so two characters are exactly the "* ". */
+.rpg-dialog-line {
+    display: block;
+    padding-left: 2ch;
+    text-indent: -2ch;
+}
+
+/* Tour steps wait for a click: show the "continue" arrow and a way out */
+.rpg-dialog-footer {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+}
+
+.rpg-dialog.is-sticky .rpg-dialog-footer {
+    display: flex;
+}
+
+.rpg-dialog-skip {
+    padding: 2px 0;
+    border: none;
+    background: none;
+    color: #999;
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.rpg-dialog-skip:hover {
+    color: #fff;
+}
+
+.rpg-dialog-next {
+    margin-left: auto; /* at the right, with or without the tour's way out beside it */
+    color: var(--rpg-gold);
+    visibility: hidden;
+}
+
+/* A question waits for one of its answers, not for a click on the box */
+.rpg-dialog.is-asking {
+    cursor: default;
+}
+
+/* The answers, in a row under the question. The one Enter would take is gold, with the pixel arrow
+   the buttons wear (.btn::after) pointing at it. */
+.rpg-dialog-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 28px;
+    margin-top: 8px;
+}
+
+.rpg-dialog-choices[hidden] {
+    display: none;
+}
+
+.rpg-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+    border: none;
+    background: none;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.rpg-choice::before {
+    content: '';
+    width: 6px;
+    height: 10px;
+    background: currentColor;
+    clip-path: polygon(0 0, 2px 0, 2px 2px, 4px 2px, 4px 4px, 6px 4px, 6px 6px, 4px 6px, 4px 8px,
+        2px 8px, 2px 10px, 0 10px);
+    visibility: hidden;
+}
+
+.rpg-choice.is-selected {
+    color: var(--rpg-gold);
+}
+
+.rpg-choice.is-selected::before {
+    visibility: visible;
+}
+
+/* The arrow blinks like the "continue" arrow, starting over, lit, each time it moves; still for
+   visitors who prefer less motion. */
+@media (prefers-reduced-motion: no-preference) {
+    .rpg-choice.is-selected::before {
+        animation: blinkCaret 0.9s step-end infinite;
+    }
+}
+
+/* The arrow and the gold already show where the keyboard is */
+.rpg-choice:focus-visible {
+    outline: none;
+}
+
+.rpg-dialog.is-waiting .rpg-dialog-next {
+    visibility: visible;
+    animation: blinkCaret 0.9s step-end infinite;
+}
+
+/* What the tour is currently pointing at */
+.rpg-highlight {
+    outline: 3px solid var(--rpg-gold);
+    outline-offset: 6px;
+    animation: rpgHighlight 1s ease-in-out infinite;
+}
+
+/* Pointed out without blinking for visitors who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+    .rpg-highlight {
+        animation: none;
+    }
+}
+
+.rpg-hud {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    width: 100%;
+    padding: 8px 14px;
+    border-top: 3px solid #fff;
+    background: var(--panel);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    pointer-events: auto;
+}
+
+.rpg-level {
+    color: var(--rpg-gold);
+    white-space: nowrap;
+}
+
+.rpg-wisdom {
+    display: flex;
+    flex: 0 1 320px;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.rpg-bar {
+    flex: 1;
+    height: 12px;
+    border: 2px solid #fff;
+    background: #5c1010;
+}
+
+.rpg-bar-fill {
+    display: block;
+    height: 100%;
+    background: var(--rpg-gold);
+    transition: width 0.6s ease-out;
+}
+
+/* The status bar's buttons: the music, the journey (js/rpg.js) and the way back from it (js/pages/journey.js) */
+.rpg-music,
+.rpg-journey,
+.journey-leave {
+    padding: 3px 10px;
+    border: 2px solid #fff;
+    background: none;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.rpg-music:hover,
+.rpg-music[aria-pressed="true"],
+.rpg-journey:hover,
+.rpg-journey:focus-visible,
+.journey-leave:hover,
+.journey-leave:focus-visible {
+    border-color: var(--rpg-gold);
+    color: var(--rpg-gold);
+}
+
+.rpg-journey[hidden] {
+    display: none;
+}
+
+/* A plain pixel-art bar: gold up to the volume (--fill, kept by js/rpg.js) and white beyond,
+   with a white block for a handle. Its frame, with corners notched like a sprite's (four
+   shadows, no border), is the site's muted grey so it shows on the black bar without competing
+   with the bar itself, and turns gold when hovered or focused. */
+.rpg-volume {
+    --frame: var(--text-muted);
+    width: 90px;
+    height: 10px;
+    margin: 2px; /* room for the frame, which is drawn outside the box */
+    border-radius: 0;
+    background: linear-gradient(to right, var(--rpg-gold) var(--fill, 30%), #fff var(--fill, 30%));
+    box-shadow:
+        0 -2px 0 var(--frame),
+        0 2px 0 var(--frame),
+        -2px 0 0 var(--frame),
+        2px 0 0 var(--frame);
+    image-rendering: pixelated;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+}
+
+.rpg-volume::-webkit-slider-thumb {
+    width: 6px;
+    height: 18px;
+    margin-top: -4px; /* centres it on the meter */
+    border: none;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: 0 0 0 2px #000; /* keeps it apart from the white of the bar */
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.rpg-volume::-moz-range-thumb {
+    width: 6px;
+    height: 18px;
+    border: none;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: 0 0 0 2px #000; /* keeps it apart from the white of the bar */
+}
+
+.rpg-volume::-moz-range-track {
+    background: none;
+}
+
+.rpg-volume:hover,
+.rpg-volume:focus-visible {
+    --frame: var(--rpg-gold);
+    outline: none;
+}
+
+/* Fixed width, so the bar doesn't shift as the number changes */
+.rpg-volume-value {
+    width: 4ch;
+    margin-left: -10px;
+    text-align: right;
+}
+
+/* Things that can be interacted with */
+.quote,
+.ascii-figure-section .ascii-art {
+    cursor: pointer;
+}
+
+.save-point {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    margin: 10px auto;
+    padding: 8px 14px;
+    border: none;
+    background: none;
+    color: var(--rpg-gold);
+    font: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.3em;
+    cursor: pointer;
+}
+
+/* Two-frame pixel sprite (big star, small star) side by side in one image */
+.save-point-star {
+    width: 64px;
+    height: 64px;
+    background: url('../assets/images/content/save-point.png') 0 0 / 200% 100% no-repeat;
+    image-rendering: pixelated;
+    animation: savePointTwinkle 0.8s step-end infinite;
+}
+
+/* Plain pixel lettering, to go with the star's sprite */
+.save-point-label {
+    margin-top: 6px;
+    padding-left: 0.2em; /* balances the trailing letter-spacing */
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    font-weight: normal;
+    letter-spacing: 0.2em;
+    opacity: 0.8;
+}
+
+.save-point:hover .save-point-label,
+.save-point:focus-visible .save-point-label {
+    opacity: 1;
+}
+
+@media (max-width: 480px) {
+    .rpg-hud {
+        gap: 10px;
+        font-size: 12px;
+    }
+
+    .rpg-label,
+    .rpg-exp {
+        display: none;
+    }
+
+    .rpg-volume {
+        width: 64px;
+    }
+
+    .rpg-dialog {
+        font-size: 13px;
+    }
+
+    /* Too narrow for the word beside the bar: the buttons' pixel arrow (.btn::after) says "go on" alone */
+    .rpg-journey {
+        display: flex;
+        align-items: center;
+        align-self: stretch;
+    }
+
+    .rpg-journey-label {
+        display: none;
+    }
+
+    .rpg-journey::before {
+        content: '';
+        width: 6px;
+        height: 10px;
+        background: currentColor;
+        clip-path: polygon(0 0, 2px 0, 2px 2px, 4px 2px, 4px 4px, 6px 4px, 6px 6px, 4px 6px, 4px 8px,
+            2px 8px, 2px 10px, 0 10px);
+    }
+}
+
+/* --- Timestamp footer --- */
+
+.timestamp-footer {
+    width: 100%;
+    margin-top: 20px;
+    padding: 10px 15px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.3;
+    white-space: pre-line;
+}
+
+@media (min-width: 769px) {
+    .philosophy-page .container {
+        padding: 30px 15px;
+    }
+
+    .philosophy-page h1 {
+        font-size: 34px;
+    }
+
+    .back-link .btn {
+        margin-bottom: 60px;
+    }
+
+    .quote {
+        padding: 20px;
+    }
+
+    .quote:hover .quote-char {
+        --lit: 1;
+    }
+}
+
+/* Wide screens: a broader column, the two art pieces side by side and the quotes in a
+   row, so the page fills the width instead of running down a narrow strip. It starts at
+   960px so that a phone with "Desktop site" on (about 980px wide) gets this layout too. */
+@media (min-width: 960px) {
+    body.philosophy-page {
+        padding-inline: 90px; /* keeps the column clear of the scroll dots on the left */
+    }
+
+    main[data-barba-namespace="philosophy"],
+    .philosophy-page .container {
+        max-width: 1100px;
+    }
+
+    .closing {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 30px;
+        margin: 10px 0 30px;
+    }
+
+    .closing .back-link,
+    .closing .btn {
+        margin: 0;
+    }
+
+    .clear-text pre {
+        font-size: 11px;
+    }
+
+    .ascii-art {
+        --art-line: 13.2px;
+    }
+
+    .ascii-figure-section .ascii-art {
+        --art-height: 251px;
+    }
+
+    .ascii-adjacent-image {
+        max-width: 180px;
+    }
+
+    .quotes-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        max-width: none;
+    }
+
+    /* Equal-height cards with the attribution pinned to the bottom */
+    .quote-container {
+        display: flex;
+        max-width: none;
+        margin: 0;
+    }
+
+    .quote {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        margin: 0;
+        padding: 22px;
+        font-size: 17px;
+        line-height: 1.55;
+    }
+
+    .attribution {
+        margin-top: auto;
+        padding-top: 14px;
+    }
+
+    .continuous-text-wrapper {
+        max-width: none;
+    }
+}
+
+/* Greek columns (js/pillars.js), only where the banner and the figure are stacked in a column
+   wider than they are: they stand either side of the art, from the banner's top to the figure's
+   foot, and are dimmed so they frame it without drawing the eye. */
+.pillar {
+    display: none;
+}
+
+@media (min-width: 960px) and (max-width: 1279px) {
+    .hero {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+    }
+
+    .hero > .ascii-art.clear-text {
+        grid-area: 1 / 2;
+    }
+
+    .hero > .ascii-figure-section {
+        grid-area: 2 / 2;
+    }
+
+    .pillar {
+        display: flex;
+        flex-direction: column;
+        grid-row: 1 / 3;
+        align-self: stretch;
+        contain: size; /* its long shaft mustn't make the rows taller; it takes their height instead */
+        width: 15ch; /* which size containment would otherwise leave at nothing */
+        justify-self: center;
+        padding-block: 20px;
+        font-family: monospace; /* as the art between them */
+        font-size: 12px;
+        line-height: 1.15;
+        color: rgba(var(--blue-rgb), 0.42);
+        text-shadow: 0 0 4px rgba(var(--blue-rgb), 0.25);
+        pointer-events: none;
+    }
+
+    .pillar-left {
+        grid-column: 1;
+    }
+
+    .pillar-right {
+        grid-column: 3;
+    }
+
+    .pillar pre {
+        margin: 0;
+        font: inherit;
+    }
+
+    /* As long as the art beside it; the rest of its many rows are cut off */
+    .pillar-shaft {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+    }
+}
+
+/* Constellations (js/constellations.js) in the sky either side of the column, a pair beside each
+   stretch of the page (the script sets their top and height), only where that sky is wide enough
+   for them. They are drawn one canvas pixel to a star-field pixel, and kept clear of the scroll
+   dots on the left (#scroll-circle-container, 30-90px from the edge).
+   MANUAL: SIZING_WIDTH in js/constellations.js is this column's width on a 1620px screen; the
+   150px and 50px here also keep the left column clear of the dots. Change them together. */
+.constellation,
+.constellation-route,
+.constellation-traveller,
+.sky-note {
+    display: none;
+}
+
+@media (min-width: 1600px) {
+    /* The softly bent way from one constellation to the next (ROUTE in js/constellations.js): from the
+       left column to the right one, behind the page's blocks (it only crosses in the gaps between
+       them), and short of the screen's edges so it makes no sideways scroll */
+    .constellation-route {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: calc((100% - 100vw) / 2 + 90px);
+        z-index: -1;
+        width: calc(100vw - 180px);
+        pointer-events: none;
+        image-rendering: pixelated;
+    }
+
+    /* A note scribbled in the left-hand sky (js/sky-note.js; the script sets its height on the
+       page). The site's one handwritten line, the owner's choice: in whatever hand the visitor's
+       system writes in, a generic cursive at worst, tilted a little to the left */
+    .sky-note {
+        display: block;
+        position: absolute;
+        right: calc(100% + 50px);
+        width: calc((100vw - 100%) / 2 - 150px);
+        margin: 0;
+        color: var(--blue-pale);
+        font-family: 'Ink Free', 'Segoe Print', 'Bradley Hand', 'Noteworthy', cursive;
+        font-size: clamp(16px, calc((100vw - 1400px) / 12), 26px);
+        line-height: 1.2;
+        text-align: center;
+        white-space: nowrap;
+        opacity: 0.8;
+        transform: rotate(-7deg);
+        pointer-events: none;
+    }
+
+    /* Unwritten until the page has been read to its end; then written out left to right along
+       its own tilt, a letter or so a step, and left there */
+    .sky-note span {
+        display: inline-block;
+        clip-path: inset(0 100% 0 0);
+    }
+
+    .sky-note.is-written span {
+        clip-path: inset(0);
+        animation: skyNoteWrite 1.4s steps(15, end) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sky-note.is-written span {
+            animation: none;
+        }
+    }
+
+    /* The star at the head of the route: three star-field pixels square, moved along it by the script */
+    .constellation-traveller {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: -1;
+        width: 9px;
+        height: 9px;
+        pointer-events: none;
+        image-rendering: pixelated;
+    }
+
+    .constellation {
+        --constellation-reach: 0px; /* how far a column reaches beyond an ordinary one, towards the page */
+        display: block;
+        position: absolute;
+        width: calc((100vw - 100%) / 2 - 150px + var(--constellation-reach));
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    /* On the figure itself, not just its column (.is-pointed), and whole, so it can be checked: a
+       figure still being drawn is aria-disabled, not disabled */
+    .constellation.is-pointed[aria-disabled='false'] {
+        cursor: pointer;
+    }
+
+    /* The keyboard's focus frame goes round the figure, not its whole column: the script keeps
+       --figure-* on the figure's bounds as it turns and drifts */
+    .constellation:focus-visible {
+        outline: none;
+    }
+
+    .constellation:focus-visible::after {
+        content: '';
+        position: absolute;
+        top: var(--figure-top, 0);
+        left: var(--figure-left, 0);
+        width: var(--figure-width, 100%);
+        height: var(--figure-height, 100%);
+        outline: 2px solid var(--rpg-gold);
+        outline-offset: 4px;
+        pointer-events: none;
+    }
+
+    .constellation-left {
+        right: calc(100% + 50px - var(--constellation-reach));
+    }
+
+    /* The sailboat's column reaches across the gap to the page as well, for room to sail in. Its
+       left edge stays where every column's is, clear of the scroll dots. */
+    .constellation-sea {
+        --constellation-reach: 46px;
+    }
+
+    .constellation-right {
+        left: calc(100% + 50px);
+    }
+
+    .constellation canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+    }
+}
+
+/* Only from this width is there room for the banner and the figure side by side */
+@media (min-width: 1280px) {
+    .hero {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 30px;
+        margin: 10px 0 30px;
+    }
+}
+
+/* Mobile: one column of panels in the manner of the home card. The hourglass and the maxims
+   share a panel that stands in for the banner, the quotes become a strip to swipe through,
+   and the way home sits in a closing panel. The desktop spacers are dropped; each block
+   sets its own margin. */
+@media (max-width: 768px) {
+    /* Room at the end of the page for the status bar with an open dialogue box above it */
+    body.philosophy-page {
+        padding: 24px 16px 170px;
+    }
+
+    .philosophy-page .container {
+        width: 100%;
+    }
+
+    .spacer {
+        display: none;
+    }
+
+    .philosophy-page h1 {
+        margin-bottom: 22px;
+        font-size: 20px;
+    }
+
+    /* Let the title wrap on narrow screens */
+    .type-animation {
+        display: block;
+        white-space: normal;
+    }
+
+    /* Boxed like every other box (section 2) */
+    .hero,
+    .closing {
+        overflow: hidden;
+        border: var(--frame);
+        background: var(--panel);
+    }
+
+    /* The hourglass stands alone (its image is desktop-only) */
+    .ascii-figure-section {
+        margin: 24px auto 18px;
+    }
+
+    /* Here it stands inside the panel's frame, part of the interface rather than the night sky, so
+       it takes the panel's colours: light grey, with the band of light passing over it in white */
+    .ascii-figure-section pre {
+        background-image:
+            linear-gradient(-45deg, transparent 42%, #fff 42% 58%, transparent 58%),
+            linear-gradient(var(--text), var(--text));
+    }
+
+    /* With no image to match, its type keeps a readable size and the glass is as tall as its rows */
+    .ascii-figure-section .ascii-art {
+        --art-line: 8.8px;
+    }
+
+    /* Keep it centred: cancel the sideways slide the reveal animation sets inline,
+       whichever width the page was loaded at. */
+    .ascii-figure-section .ascii-content-wrapper {
+        transform: none !important;
+    }
+
+    /* The banner's sayings, set as lines of dialogue */
+    .maxims {
+        padding: 14px 18px 18px;
+        border-top: 2px solid #fff;
+        list-style: none;
+        text-align: left;
+    }
+
+    .maxims li {
+        position: relative;
+        padding-left: 1.4em;
+        color: var(--text);
+        font-family: var(--font-serif);
+        font-size: 17px;
+        font-style: italic;
+        line-height: var(--maxim-line);
+        --maxim-line: 1.5em; /* also the height of one frame of the star (below) */
+    }
+
+    .maxims li + li {
+        margin-top: 8px;
+    }
+
+    /* The star twinkles as the banner's stars do on a wide screen (js/ascii-interactive.js): its
+       frames are stacked in the marker, one line each, and maximTwinkle steps the right one into
+       the one-line window. */
+    .maxims li::before {
+        content: '*\A+\A.\A+';
+        content: '*\A+\A.\A+' / ''; /* where it is understood: nothing for a screen reader to read out */
+        position: absolute;
+        left: 0;
+        color: #fff;
+        font-style: normal;
+        white-space: pre;
+        clip-path: inset(0 0 calc(var(--maxim-line) * 3));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .maxims li::before {
+            animation: maximTwinkle 3.6s step-end infinite;
+        }
+
+        .maxims li:nth-child(2)::before {
+            animation-delay: -0.8s;
+        }
+
+        .maxims li:nth-child(3)::before {
+            animation-delay: -1.6s;
+        }
+    }
+
+    .voices-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin: 28px 0 10px;
+    }
+
+    .voices-heading .card-heading {
+        margin: 0;
+    }
+
+    .swipe-hint {
+        color: var(--text-muted);
+        font-size: 11px;
+        opacity: 0.7;
+    }
+
+    /* The quotes sit side by side and snap into place one at a time; the strip runs to the
+       screen's edges, so the next quote peeks in from the right. */
+    .quotes-container {
+        display: flex;
+        gap: 12px;
+        width: auto;
+        max-width: none;
+        margin: 0 -16px;
+        padding: 2px 16px 10px;
+        overflow-x: auto;
+        scroll-padding-inline: 16px;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .quotes-container::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Drawn inside the strip: outside it would fall off both edges of the screen */
+    .quotes-container.rpg-highlight {
+        outline-offset: -3px;
+    }
+
+    /* Equal-height cards with the attribution pinned to the bottom */
+    .quote-container {
+        display: flex;
+        flex: 0 0 86%;
+        max-width: none;
+        margin: 0;
+        opacity: 1;
+        scroll-snap-align: start;
+    }
+
+    .quote {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        margin: 0;
+        padding: 16px;
+    }
+
+    .attribution {
+        margin-top: auto;
+        padding-top: 12px;
+    }
+
+    /* Shorter than on a wide screen, where it would be a tall strip of mostly sky */
+    .night-watch {
+        height: clamp(240px, 46vh, 400px);
+        margin: 24px auto 8px;
+    }
+
+    .continuous-text-wrapper {
+        margin: 24px auto;
+    }
+
+    /* Without the textmode marquee (js/textmode-marquee.js) the text is shown once, wrapped */
+    .continuous-text {
+        padding: 0 8px;
+        overflow: visible;
+        white-space: normal;
+    }
+
+    .continuous-text p {
+        display: block;
+        font-size: 14px;
+        line-height: 1.7;
+        animation: none;
+    }
+
+    .continuous-text span {
+        padding-right: 0;
+    }
+
+    .continuous-text span[aria-hidden] {
+        display: none;
+    }
+
+    .save-point {
+        margin: 4px auto 14px;
+    }
+
+    .closing-line {
+        padding: 18px 18px 0;
+        color: #fff;
+        font-family: var(--font-pixel);
+        font-size: 11px;
+        font-weight: normal;
+        line-height: 1.6;
+    }
+
+    .back-link {
+        margin: 16px 18px 18px;
+    }
+
+    /* Full-width button: an easy thumb target */
+    .back-link .btn {
+        display: block;
+        max-width: none;
+        margin: 0;
+        padding: 13px 16px;
+    }
+
+    .timestamp-footer {
+        margin-top: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .philosophy-page .container {
+        animation-duration: 1s;
+    }
+
+    .philosophy-page h1 {
+        font-size: 17px;
+    }
+
+    .quote {
+        font-size: 15px;
+    }
+}
+
+/* ==========================================================================
+   6. About
+   ========================================================================== */
+
+/* GSAP leaves a transform on <main> after transitions, which would make it the
+   containing block for the mobile nav bar (fixed). */
+main[data-barba-namespace="about"] {
+    align-self: flex-start;
+    width: 100%;
+    transform: none !important;
+}
+
+/* Chapters on the left, their panels on the right; the panels reuse the home card's
+   header strip (.card-header, .card-label). */
+.about-container {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+    gap: 0 30px;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 50px 20px 80px;
+}
+
+.about-header {
+    grid-column: 1 / -1;
+    margin-bottom: 40px;
+}
+
+.about-header h1 {
+    color: #fff;
+    font-family: var(--font-pixel);
+    font-size: 30px;
+    font-weight: normal;
+    line-height: 1.4;
+}
+
+.about-subtitle {
+    margin-top: 12px;
+    color: var(--text-muted);
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-style: italic;
+}
+
+/* Framed like every box (see the shared rule in section 2) */
+.about-nav,
+.about-section {
+    overflow: hidden;
+    text-align: left;
+}
+
+/* Stays in view while the chapters scroll past */
+.about-nav {
+    position: sticky;
+    top: 30px;
+}
+
+.about-nav-list {
+    padding-top: 8px;
+    list-style: none;
+    counter-reset: chapter;
+}
+
+/* A game menu: the chosen line gets the gold cursor the buttons and dialogue use */
+.about-nav-link {
+    display: flex;
+    gap: 10px;
+    padding: 9px 18px 9px 30px;
+    color: var(--text-muted);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.about-nav-link::before {
+    content: counter(chapter, decimal-leading-zero);
+    color: var(--text-muted);
+    counter-increment: chapter;
+}
+
+.about-nav-link:hover {
+    color: #fff;
+}
+
+.about-nav-link.active-indicator {
+    position: relative;
+    color: #fff;
+}
+
+/* The same drawn pixel arrow as the buttons' (.btn::after): no font has to carry the glyph */
+.about-nav-link.active-indicator::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 5px);
+    left: 14px;
+    width: 6px;
+    height: 10px;
+    background: var(--rpg-gold);
+    clip-path: polygon(0 0, 2px 0, 2px 2px, 4px 2px, 4px 4px, 6px 4px, 6px 6px, 4px 6px, 4px 8px,
+        2px 8px, 2px 10px, 0 10px);
+}
+
+.about-back {
+    display: block;
+    margin-top: 8px;
+    padding: 10px 18px;
+    border-top: 2px solid #fff;
+    color: #fff;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.about-back:hover,
+.about-back:focus-visible {
+    color: var(--rpg-gold);
+}
+
+.about-content {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.about-section {
+    scroll-margin-top: 30px; /* where a jump from the nav stops */
+}
+
+.about-section-body {
+    padding: 22px 26px 26px;
+}
+
+.about-section h2 {
+    margin-bottom: 14px;
+    color: #fff;
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.about-section p {
+    max-width: 65ch;
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+.about-section p + p {
+    margin-top: 12px;
+}
+
+/* On desktop the cursors put the page together (js/build-in.js). Until they start, what they
+   build is hidden here, so it doesn't show for a moment and vanish again; from then on their
+   animations hold it. A first page the stylesheet already showed is left as it is (js/main.js). */
+@media (min-width: 769px) {
+    html.scripts-started:not(.no-animation):not(.first-page-shown) main[data-barba-namespace='about']:not(.is-built) :is(.about-header, .about-nav, .about-section) {
+        opacity: 0;
+    }
+}
+
+/* The cursors and the selection's moving sides, on <body>, under the page-move overlay. Placed on
+   the page rather than the screen, so they scroll along with what they are building. */
+.build-cursor,
+.build-edge,
+.build-layer,
+.build-caret {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 9000;
+    pointer-events: none;
+}
+
+.build-cursor svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* Its black outline is lost on the night, so the first white pixel is put on the point it aims at */
+.build-arrow {
+    margin: -4px 0 0 -2px;
+}
+
+/* Masks the build animates (js/build-in.js): a title typed or the chapters box drawn shows from
+   its top-left corner as far as the mask's size reaches; a chapter's text comes in through
+   pixel noise, 3 px cells on a 48 px tile. */
+.build-wipe {
+    -webkit-mask-image: linear-gradient(#000, #000);
+    mask-image: linear-gradient(#000, #000);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+}
+
+.build-noise {
+    -webkit-mask-size: 48px 48px;
+    mask-size: 48px 48px;
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+}
+
+/* The text beam's point is its middle */
+.build-beam {
+    margin: -15px 0 0 -7px;
+}
+
+.build-edge {
+    background: var(--rpg-gold);
+    transform-origin: 0 0;
+}
+
+@media (max-width: 768px) {
+    .about-container {
+        --about-bar-height: 52px;
+        display: block;
+        padding: calc(var(--about-bar-height) + 30px) 15px 50px;
+    }
+
+    .about-header {
+        margin-bottom: 30px;
+    }
+
+    .about-header h1 {
+        font-size: 20px;
+    }
+
+    /* The nav becomes a bar pinned to the top of the screen, so it stays reachable
+       after jumping to a chapter. It scrolls sideways rather than wrapping, which
+       keeps its height fixed at --about-bar-height. */
+    .about-nav {
+        position: fixed;
+        top: 0;
+        right: 0;
+        left: 0;
+        z-index: 100;
+        border: none;
+        border-bottom: var(--frame);
+    }
+
+    .about-nav .card-header {
+        display: none;
+    }
+
+    .about-nav-list {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: var(--about-bar-height);
+        padding: 0 8px 0 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    /* The way back comes first and stays pinned at the left, the chapters scrolling under it, so
+       keeping the current chapter in sight never pushes it off the edge (js/pages/about.js). */
+    .about-nav-back {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        order: -1;
+        display: flex;
+        align-items: center;
+        align-self: stretch;
+        padding: 0 8px;
+        border-right: var(--frame);
+        background: var(--panel);
+        /* Only the words take a tap: one that just misses a chapter half under the pinned edge
+           goes to that chapter, not out of the page */
+        pointer-events: none;
+    }
+
+    .about-nav-back .about-back {
+        padding-right: 2px; /* with the 8px above, the same room before the frame */
+        pointer-events: auto;
+    }
+
+    .about-nav-link,
+    .about-back {
+        margin: 0;
+        padding: 8px 10px;
+        border: none;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .about-nav-link::before {
+        content: none;
+    }
+
+    .about-nav-link.active-indicator {
+        padding-left: 22px;
+    }
+
+    .about-nav-link.active-indicator::after {
+        left: 8px;
+    }
+
+    .about-content {
+        gap: 20px;
+    }
+
+    .about-section {
+        /* Chapter jumps stop just below the pinned bar */
+        scroll-margin-top: calc(var(--about-bar-height) + 15px);
+    }
+
+    .about-section-body {
+        padding: 18px 16px 20px;
+    }
+
+    .about-section h2 {
+        font-size: 1.4rem;
+    }
+
+    .about-section p {
+        font-size: 17px;
+    }
+}
+
+/* ==========================================================================
+   7. Journey
+   ========================================================================== */
+
+/* One screen, the night road filling it; nothing to scroll. The page itself is held still too
+   (js/pages/journey.js marks it), as are a phone's pull-to-scroll, bounce and address bar. */
+html.journey-open {
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+body.journey-page {
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg);
+}
+
+/* Drawn small by js/pages/journey.js, which sizes it to a whole number of its pixels; stretched
+   without smoothing, so every pixel stays a hard-edged square */
+.journey-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    display: block;
+    image-rendering: pixelated;
+}
+
+/* The music box (js/journey-music.js): YouTube's player at the smallest size its terms allow
+   (200 px square, never hidden or covered while it plays), framed as a box of the RPG layer, with
+   the status bar's music button and volume under it, and a way to fold it away. Top right, over the
+   sky, on wide screens. On phones it takes its place in the stack at the foot of the screen, between
+   the dialogue box and the status bar, over the ground rather than the sky, its controls beside the
+   player so it is not so tall. */
+.journey-player {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border: var(--frame);
+    background: var(--panel);
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+    pointer-events: auto; /* the stack it sits in lets clicks through (.rpg-ui) */
+}
+
+.journey-player-screen,
+.journey-player-screen iframe {
+    display: block;
+    width: 200px;
+    height: 200px;
+    border: 0;
+    background: #000;
+}
+
+.journey-player-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.journey-player-title {
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    font-weight: normal;
+}
+
+.journey-player-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Hide, and the tab it folds to: plain lettering in the box's own face, gold under the pointer */
+.journey-player-fold,
+.journey-player-tab {
+    padding: 2px 4px;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.journey-player-tab {
+    color: #fff;
+    text-decoration: none;
+}
+
+.journey-player-fold:hover,
+.journey-player-fold:focus-visible,
+.journey-player-tab:hover,
+.journey-player-tab:focus-visible {
+    color: var(--rpg-gold);
+    outline: none;
+}
+
+/* Folded: only the tab is left, and the whole sky shows */
+.journey-player.is-folded {
+    padding: 4px 8px;
+}
+
+.journey-player.is-folded .journey-player-screen,
+.journey-player.is-folded .journey-player-side {
+    display: none;
+}
+
+.journey-player-tab[hidden] {
+    display: none;
+}
+
+/* Leaving: gone at once, while the music fades out behind it */
+.journey-player.is-leaving {
+    visibility: hidden;
+}
+
+/* Phones: the controls beside the player, so the box is not so tall */
+@media (max-width: 768px) {
+    .journey-player {
+        top: 8px;
+        right: 8px;
+        flex-direction: row;
+        align-items: stretch;
+        padding: 6px;
+    }
+
+    .journey-player-side {
+        justify-content: space-between;
+        width: 72px;
+        text-align: center;
+    }
+
+    .journey-player-title {
+        font-size: 8px;
+        line-height: 1.6;
+    }
+
+    .journey-player-controls {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .journey-player .rpg-volume {
+        width: 60px;
+    }
+
+    .journey-player .rpg-volume-value {
+        display: none;
+    }
+}
+
+/* A phone held upright: the box takes its place in the stack at the foot of the screen, over the
+   ground; js/pages/journey.js lifts the picture clear of it. A phone held sideways is too short for
+   that stack, and keeps the box in the top corner. MANUAL: the same query is in js/pages/journey.js. */
+@media (max-width: 768px) and (orientation: portrait) {
+    .journey-player {
+        position: static;
+    }
+}
+
+/* ==========================================================================
+   8. Not found (404.html)
+   ========================================================================== */
+
+/* One box in the middle of the sky, saying the page isn't there, and the way back to the card */
+.not-found {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 24px 16px;
+}
+
+.not-found-box {
+    width: min(100%, 440px);
+}
+
+.not-found-box .card-label {
+    margin: 0;
+}
+
+.not-found-body {
+    padding: 20px 18px 22px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.not-found-body p {
+    margin: 0 0 6px;
+}
+
+/* ==========================================================================
+   Keyframes
+   ========================================================================== */
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+}
+
+/* The first load's cover lifted when the scripts never came (see .scripts-started) */
+@keyframes showWithoutScripts {
+    to { opacity: 1; }
+}
+
+/* Hidden for the first 0.8 s of the 3, then shown until the page shows itself */
+@keyframes waitingStar {
+    0% { visibility: hidden; }
+    26.667% { visibility: visible; }
+    100% { visibility: hidden; }
+}
+
+@keyframes colorPulse {
+    50% { color: var(--rpg-gold); }
+}
+
+@keyframes rotate {
+    to { transform: rotate(360deg); }
+}
+
+/* Widths of 7, 3, 1 and 3 pixels: face on, half turned, edge on, then half turned the other way
+   (mirrored, so the lit side has crossed over). */
+@keyframes crystalTurn {
+    0% { transform: scaleX(1); }
+    25% { transform: scaleX(calc(3 / 7)); }
+    50% { transform: scaleX(calc(1 / 7)); }
+    75% { transform: scaleX(calc(-3 / 7)); }
+}
+
+/* Mostly the whole star; then a quick turn through its diagonals and its upright cross. */
+@keyframes starTwinkle {
+    0% { -webkit-mask-position: 0 0; mask-position: 0 0; }
+    70% { -webkit-mask-position: -7px 0; mask-position: -7px 0; }
+    80% { -webkit-mask-position: -14px 0; mask-position: -14px 0; }
+    90% { -webkit-mask-position: -7px 0; mask-position: -7px 0; }
+}
+
+/* Each frame is one line (--maxim-line) further down the marker. */
+@keyframes maximTwinkle {
+    0% { transform: none; clip-path: inset(0 0 calc(var(--maxim-line) * 3)); }
+    82% { transform: translateY(calc(var(--maxim-line) * -1)); clip-path: inset(var(--maxim-line) 0 calc(var(--maxim-line) * 2)); }
+    88% { transform: translateY(calc(var(--maxim-line) * -2)); clip-path: inset(calc(var(--maxim-line) * 2) 0 var(--maxim-line)); }
+    94% { transform: translateY(calc(var(--maxim-line) * -3)); clip-path: inset(calc(var(--maxim-line) * 3) 0 0); }
+}
+
+@keyframes portraitPop {
+    from { transform: scale(0.2); opacity: 0; }
+}
+
+@keyframes blinkCaret {
+    50% { opacity: 0; }
+}
+
+@keyframes marquee {
+    to { transform: translateX(-50%); }
+}
+
+@keyframes rpgHighlight {
+    50% { outline-color: transparent; }
+}
+
+@keyframes quoteRead {
+    0%,
+    30%,
+    100% {
+        --beckon: 0;
+    }
+
+    12% {
+        --beckon: 1;
+    }
+}
+
+@keyframes savePointTwinkle {
+    50% { background-position: 100% 0; }
+}
+
+/* The handwritten note being written out (.sky-note) */
+@keyframes skyNoteWrite {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+}
+
+@keyframes shine {
+    from { background-position: -200% center; }
+    to { background-position: 200% center; }
+}
+
+/* Across in the first 40% of the cycle, from off the top left to off the bottom right; then it rests */
+@keyframes hourglassSweep {
+    0% { background-position: 100% 100%, 0 0; }
+    40%,
+    100% { background-position: 0% 0%, 0 0; }
+}
+
+@keyframes loaderPulse {
+    0%, 80%, 100% { transform: translateY(-50%) scale(0); }
+    40% { transform: translateY(-50%) scale(1); }
+}
